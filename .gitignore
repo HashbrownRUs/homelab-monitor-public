@@ -1,0 +1,37 @@
+config.json
+state.json
+.env
+.env.*
+!.env.example
+
+# Ignore Python cache folders anywhere in the project
+__pycache__/
+*.pyc
+
+# Ignore SSL certificate files
+*.crt
+*.pem
+*.key
+
+# Local dependencies and runtime artifacts
+*.log
+*.sqlite*
+*.dump
+*.bak
+*.pfx
+*.p12
+.venv/
+.snmp-cache/
+.snmp-discovery.json
+latest.log
+latest.log.tmp
+history.log
+history.log.tmp
+
+.npm-cache/
+node_modules/
+dist/
+deployment/web/secrets/
+deployment/web/nginx/certs/
+.htpasswd
+

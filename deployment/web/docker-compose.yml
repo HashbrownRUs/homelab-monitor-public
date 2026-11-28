@@ -1,0 +1,48 @@
+
+services:
+  api:
+    build:
+      context: ../../api
+
+    container_name: homelab-api
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    expose:
+      - "8000"
+
+    networks:
+      - web-network
+
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: ../../frontend
+
+    container_name: homelab-web
+    restart: unless-stopped
+
+    ports:
+      - "${WEB_IP}:443:443"
+
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./secrets/.htpasswd:/etc/nginx/.htpasswd:ro
+      - ./secrets/tls:/etc/nginx/certs:ro
+
+    depends_on:
+      - api
+
+    networks:
+      - web-network
+
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  web-network:
+    driver: bridge

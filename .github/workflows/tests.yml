@@ -1,0 +1,73 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run tests
+        working-directory: backend
+        run: python -m unittest discover -s tests
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m unittest discover -s tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  web-deployment:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deployment/web
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare temporary Compose, TLS and Basic Auth fixtures
+        run: |
+          printf '%s\n' 'WEB_IP=127.0.0.1' 'HOMELAB_POSTGRES_DSN=dbname=ci' > .env
+          mkdir -p secrets/tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=dashboard.example \
+            -keyout secrets/tls/server.key -out secrets/tls/server.crt
+          printf 'ci:%s\n' "$(openssl rand -hex 20 | openssl passwd -apr1 -stdin)" > secrets/.htpasswd
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose run --rm --no-deps web nginx -t

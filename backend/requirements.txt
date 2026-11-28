@@ -1,0 +1,5 @@
+python-dotenv>=1.0,<2
+paramiko>=3.4,<5
+pysnmp>=7.1,<8
+psycopg[binary]>=3.2,<4
+tzdata

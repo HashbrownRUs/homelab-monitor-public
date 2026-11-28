@@ -1,0 +1,19 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+!Dockerfile
+
+# Exclude local files even inside the allowed source tree.
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/node_modules
+**/dist
+**/.git
+**/*.key

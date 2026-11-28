@@ -1,0 +1,166 @@
+{
+  "timeout_seconds": 10,
+  "devices": [
+    {
+      "name": "Windows monitoring host",
+      "checks": [
+        {
+          "name": "Internet via 1.1.1.1",
+          "type": "ssh_ping",
+          "ssh_host": "198.51.100.254",
+          "ssh_user": "monitor",
+          "host": "1.1.1.1",
+          "count": 4
+        },
+        {
+          "name": "Internet via 8.8.8.8",
+          "type": "ssh_ping",
+          "ssh_host": "198.51.100.254",
+          "ssh_user": "monitor",
+          "host": "8.8.8.8",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Router",
+      "checks": [
+        {
+          "name": "Internet from router to 1.1.1.1",
+          "type": "mikrotik_ping",
+          "url": "https://192.0.2.1",
+          "host": "1.1.1.1",
+          "count": 3,
+          "cafile": "certs/router-ca.crt"
+        },
+        {
+          "name": "Internet from router to 8.8.8.8",
+          "type": "mikrotik_ping",
+          "url": "https://192.0.2.1",
+          "host": "8.8.8.8",
+          "count": 3,
+          "cafile": "certs/router-ca.crt"
+        },
+        {
+          "name": "Gateway ping",
+          "type": "ping",
+          "host": "192.0.2.1"
+        },
+        {
+          "name": "HTTPS management",
+          "type": "tcp",
+          "host": "192.0.2.1",
+          "port": 443
+        },
+        {
+          "name": "MikroTik resources",
+          "type": "mikrotik",
+          "url": "https://192.0.2.1",
+          "cafile": "certs/router-ca.crt",
+          "cpu_warn_percent": 80,
+          "memory_warn_percent": 85,
+          "disk_warn_percent": 90
+        }
+      ]
+    },
+    {
+      "name": "NAS",
+      "checks": [
+        {
+          "name": "ASUSTOR SNMP resources",
+          "type": "snmp",
+          "resources": true,
+          "cpu_warn_percent": 80,
+          "memory_warn_percent": 85,
+          "disk_warn_percent": 90,
+          "cpu_temp_warn_c": 80,
+          "system_temp_warn_c": 60,
+          "disk_temp_warn_c": 50,
+          "ups_battery_warn_percent": 20,
+          "required_interfaces": [
+            "eth0"
+          ]
+        },
+        {
+          "name": "NAS reachable",
+          "type": "ping",
+          "host": "192.0.2.20"
+        },
+        {
+          "name": "SMB file sharing",
+          "type": "tcp",
+          "host": "192.0.2.20",
+          "port": 445
+        }
+      ]
+    },
+    {
+      "name": "Example database host",
+      "checks": [
+        {
+          "name": "Server reachable",
+          "type": "ping",
+          "host": "192.0.2.50"
+        },
+        {
+          "name": "SSH",
+          "type": "tcp",
+          "host": "192.0.2.50",
+          "port": 22
+        },
+        {
+          "name": "MySQL",
+          "type": "tcp",
+          "host": "192.0.2.50",
+          "port": 3306
+        },
+        {
+          "name": "PostgreSQL",
+          "type": "tcp",
+          "host": "192.0.2.50",
+          "port": 5432
+        },
+        {
+          "name": "SQL Server",
+          "type": "tcp",
+          "host": "192.0.2.50",
+          "port": 1433
+        }
+      ]
+    },
+    {
+      "name": "Omada Controller",
+      "checks": [
+        {
+          "name": "Controller reachable",
+          "type": "ping",
+          "host": "192.0.2.10"
+        },
+        {
+          "name": "Controller web UI",
+          "type": "tcp",
+          "host": "192.0.2.10",
+          "port": 8043
+        },
+        {
+          "name": "Omada sites",
+          "type": "omada",
+          "resource": "sites",
+          "resources": true
+        },
+        {
+          "name": "Omada devices",
+          "type": "omada",
+          "resource": "devices",
+          "resources": true
+        },
+        {
+          "name": "Omada clients",
+          "type": "omada",
+          "resource": "clients",
+          "resources": true
+        }
+      ]
+    }
+  ]
+}
